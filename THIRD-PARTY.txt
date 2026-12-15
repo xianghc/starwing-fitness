@@ -1,0 +1,6 @@
+MediaPipe Tasks Vision 0.10.22-rc.20250304 and Pose Landmarker Lite - Apache 2.0 (vendor/LICENSE.txt)
+https://github.com/google-ai-edge/mediapipe
+Three.js 0.160.1 - MIT (vendor/three-LICENSE.txt)
+https://github.com/mrdoob/three.js
+Noto Sans SC subset - SIL Open Font License (assets/OFL.txt)
+https://github.com/google/fonts/tree/main/ofl/notosanssc

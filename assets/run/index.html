@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#090c2b">
+<title>星翼英雄 · 熔岩星</title>
+<link rel="icon" href="../star.svg">
+<link rel="stylesheet" href="run.css">
+<link rel="preload" as="image" href="lava.png">
+</head>
+<body data-state="home">
+<main>
+  <div id="world"></div>
+  <div id="shade"></div>
+  <canvas id="atmosphere"></canvas>
+  <canvas id="scene"></canvas>
+  <canvas id="fx"></canvas>
+  <header>
+    <a href="../../index.html" class="glass homeOnly">‹　摘星大作战</a>
+    <div id="life" class="glass activeOnly"><i></i><span></span></div>
+    <div id="timer" class="activeOnly">01:00</div>
+    <nav>
+      <button id="book" class="glass homeOnly">卡牌图鉴</button>
+      <button id="rules" class="glass homeOnly">玩法</button>
+      <div class="glass activeOnly" id="points"><img src="../star.svg" alt="得分"><span>0</span></div>
+      <button class="glass" id="sound" aria-label="音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+      <button class="glass homeOnly" id="full" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+      <button id="pause" class="glass activeOnly" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></svg></button>
+    </nav>
+  </header>
+  <section id="menu" class="homeOnly">
+    <div class="kicker"><i></i><span></span></div>
+    <h1>星翼<span>英雄</span></h1>
+    <p>穿越熔岩峡谷，挑战熔晶兽</p>
+    <div id="planets" role="group" aria-label="选择星球"></div>
+    <div class="choices">
+      <button class="gold" id="pose"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg>体感出发</button>
+      <button class="alt" id="manual">触屏 / 键盘试玩</button>
+    </div>
+    <small id="record">单人挑战　·　建议横屏游玩</small>
+  </section>
+  <section id="crew" class="homeOnly" aria-label="切换出战英雄"></section>
+  <aside hidden><video muted playsinline></video><div id="movement"></div></aside>
+  <div id="cue"></div>
+  <div id="tip"></div>
+  <div id="boss" hidden><span></span> <b></b><div><i></i></div></div>
+  <div id="signal" hidden></div>
+  <div id="combo"></div>
+  <div id="pad" hidden>
+    <button data-action="left" aria-label="左移">←</button><button data-action="right" aria-label="右移">→</button>
+    <button data-action="duck" aria-label="下蹲">↓</button><button data-action="jump" aria-label="跳跃">↑</button>
+  </div>
+  <div id="progress" hidden><i></i></div>
+</main>
+<dialog>
+ <div class="kicker">星翼英雄　/　01</div>
+ <h2></h2>
+ <article></article>
+ <footer></footer>
+</dialog>
+<script type="module" src="run.js"></script>
+</body>
+</html>
