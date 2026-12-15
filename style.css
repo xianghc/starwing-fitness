@@ -117,3 +117,16 @@ video{object-fit:contain;transform:scaleX(-1);background:#13365a}
 .newGame{position:absolute;bottom:3.3%;left:4%;display:flex;align-items:center;gap:.5em;border-radius:48px;border:2px solid white;padding:.65em 1em .65em 3.4em;background:#162552 url(assets/run/solar-wing.png) left 14%/3.1em auto no-repeat;color:#ffeb91;font-weight:900;text-decoration:none;font-size:clamp(13px,1.1vw,22px);box-shadow:0 4px 10px #16356054}
 @media(max-aspect-ratio:1/1),(max-width:760px){#lobby .privacy{display:none}.newGame{left:50%;transform:translateX(-50%);white-space:nowrap;bottom:2%;font-size:clamp(12px,1.7vh,18px)}}
 @media(max-height:550px) and (orientation:landscape){.newGame{left:auto;right:3%;transform:none;bottom:2%;font-size:11px}}
+[data-audio]{position:relative}
+[data-audio][aria-pressed=false] svg{opacity:.52}
+[data-audio][aria-pressed=false]::after{content:"";position:absolute;width:65%;height:2px;transform:rotate(45deg);background:currentColor;border-radius:2px}
+@media(max-width:480px){
+ #hud .countdown{font-size:15px;padding:0 .54em;gap:.2em;left:45%}
+ #hud .score{font-size:15px;padding:0 .5em}
+ #hud nav,header nav{gap:1.3vw}
+}
+@media(max-width:360px){
+ #lobby header .logo img{display:none}
+ #hud nav .pill,#lobby header .pill{--size:32px}
+ #hud .countdown{left:44%;font-size:13px}
+}

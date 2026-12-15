@@ -15,38 +15,8 @@ function save(key, value) {
   try { localStorage.setItem('planet-'+key, JSON.stringify(value)); return true }
   catch { return false }
 }
-let duration = 60, enabled = read('sound',true), audio
-function sound(...notes) {
-  if (!enabled) return
-  try {
-    audio ||= new (window.AudioContext || window.webkitAudioContext)()
-    if (audio.state === 'suspended') audio.resume()
-    notes.forEach((hz,i) => {
-      const osc = audio.createOscillator(), gain = audio.createGain()
-      const start = audio.currentTime + i * .088
-      osc.frequency.value = hz
-      gain.gain.setValueAtTime(.001, start)
-      gain.gain.exponentialRampToValueAtTime(.105, start+.012)
-      gain.gain.exponentialRampToValueAtTime(.001, start+.27)
-      osc.connect(gain).connect(audio.destination)
-      osc.start(start)
-      osc.stop(start+.29)
-    })
-  } catch { /* Audio is optional. */ }
-}
-function syncSound() {
-  for (const button of $$('.audio')) {
-    button.innerHTML = icon(enabled ? 'sound':'mute')
-    button.title = button.ariaLabel = enabled ? '关闭音效':'开启音效'
-  }
-}
-syncSound()
-$$('.audio').forEach(button => button.onclick = () => {
-  enabled = !enabled
-  save('sound',enabled)
-  syncSound()
-  sound(660,880)
-})
+let duration = 60
+const audio = window.SportsAudio
 const screenBtn = $('.screen')
 screenBtn.hidden = !document.fullscreenEnabled
 screenBtn.onclick = async () => {
@@ -62,7 +32,7 @@ document.onfullscreenchange = () => {
 $$('[data-time]').forEach(button => button.onclick = () => {
   duration = Number(button.dataset.time)
   for (const b of $$('[data-time]')) b.setAttribute('aria-pressed',b === button)
-  sound(490+duration*3)
+  audio.cue('select', duration/30)
 })
 
 let dismiss
@@ -116,6 +86,8 @@ function stopCamera() {
   video.srcObject = null
 }
 function home() {
+  audio.music(null)
+  audio.quiet()
   stopCamera()
   state = 'home'
   modal.close()
@@ -181,7 +153,9 @@ function start(useCamera) {
   remaining = duration*1000
   score = hits = best = combo = 0
   side = Math.random() < .5 ? -1 : 1
-  sound(523,659)
+  audio.unlock()
+  audio.quiet()
+  audio.cue('select')
   if (camera) openCamera()
   else showArena()
 }
@@ -222,14 +196,16 @@ function beginCountdown() {
   state = 'countdown'
   countdown = 3000
   $('#count').textContent = 3
-  sound(440)
+  audio.cue('tick')
   if (camera) hint('准备好，伸手摘星！')
 }
 function pause() {
   if (!['ready','countdown','playing'].includes(state)) return
   state = 'paused'
+  audio.music(null)
+  audio.quiet()
   if (camera) stopCamera()
-  const resume = () => camera ? openCamera() : showArena()
+  const resume = () => { audio.unlock(); camera ? openCamera() : showArena() }
   popup('pause','挑战暂停',`<p>剩余 ${Math.ceil(remaining/1000)} 秒　·　当前 ${score} 分</p>`,[['继续挑战',resume],['结束并返回首页',home]],resume)
 }
 $('#pauseBtn').onclick = pause
@@ -260,7 +236,8 @@ function updateHud() {
 function finish() {
   state = 'finished'
   stopCamera()
-  sound(523,659,784,1047)
+  audio.music(null)
+  audio.cue('win')
   const list = historyList()
   const key = 'best-'+(camera?'pose':'trial')+duration
   const old = Number(read(key,0)) || 0
@@ -346,7 +323,7 @@ function hit(p,margin) {
   effects.push({x,y,r,gain,age:0})
   target = null
   delay = camera ? 320 : 220
-  sound(523+Math.min(9,combo)*38,784+Math.min(9,combo)*55)
+  audio.cue('star',(combo-1)%6)
   hint('')
   updateHud()
 }
@@ -419,12 +396,14 @@ function frame(now) {
       state = 'playing'
       $('#count').textContent = ''
       hint(camera ? '用手上的光圈碰星星' : '用鼠标或手指点击星星')
-      sound(880,1047)
+      audio.cue('go')
+      audio.music('stars')
     } else if ($('#count').textContent !== String(n)) {
       $('#count').textContent = n
-      sound(440)
+      audio.cue('tick')
     }
   } else if (state === 'playing') {
+    audio.hold(camera && !shoulders)
     if (camera && !shoulders) {
       hint('计时已停，请回到画面中央')
       draw(now,dt)
@@ -437,6 +416,7 @@ function frame(now) {
     if (!remaining) { finish(); return }
     if (!target && (delay-=dt)<=0) spawn()
     if (target && (target.left-=dt)<=0) {
+      if (combo) audio.cue('miss')
       combo = 0
       target = null
       delay = 180

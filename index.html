@@ -7,8 +7,9 @@
   <title>摘星大作战 · 动动星球</title>
   <link rel="icon" href="assets/planet.svg">
   <link rel="preload" href="assets/title.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="game.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="assets/sports-audio.js"></script>
+  <script defer src="game.js?v=2"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -33,7 +34,8 @@
     <nav>
       <button class="pill" id="rules" aria-label="玩法说明"><svg><use href="#help"/></svg><span>玩法说明</span></button>
       <button class="pill" id="records" aria-label="挑战记录"><svg><use href="#trophy"/></svg><span>挑战记录</span></button>
-      <button class="pill round audio" aria-label="关闭音效"><svg><use href="#sound"/></svg></button>
+      <button class="pill round" data-audio="music" aria-label="背景音乐"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-3v12M9 10l11-3"/><g fill="currentColor"><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="15" rx="3" ry="2.4"/></g></svg></button>
+      <button class="pill round audio" data-audio="sound" aria-label="音效"><svg><use href="#sound"/></svg></button>
       <button class="pill round screen" aria-label="进入全屏"><svg><use href="#expand"/></svg></button>
     </nav>
   </header>
@@ -81,7 +83,8 @@
     </div>
     <div class="pill countdown"><svg><use href="#clock"/></svg><b id="timer">60</b> 秒</div>
     <nav>
-      <button class="pill round audio" aria-label="关闭音效"><svg><use href="#sound"/></svg></button>
+      <button class="pill round" data-audio="music" aria-label="背景音乐"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-3v12M9 10l11-3"/><g fill="currentColor"><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="15" rx="3" ry="2.4"/></g></svg></button>
+      <button class="pill round audio" data-audio="sound" aria-label="音效"><svg><use href="#sound"/></svg></button>
       <button class="pill round" id="pauseBtn" aria-label="暂停游戏"><svg><use href="#pause"/></svg></button>
     </nav>
   </div>

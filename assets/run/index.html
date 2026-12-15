@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#090c2b">
 <title>星翼英雄 · 熔岩星</title>
 <link rel="icon" href="../star.svg">
-<link rel="stylesheet" href="run.css">
+<link rel="stylesheet" href="run.css?v=2">
 <link rel="preload" as="image" href="lava.png">
 </head>
 <body data-state="home">
@@ -24,7 +24,8 @@
       <button id="book" class="glass homeOnly">卡牌图鉴</button>
       <button id="rules" class="glass homeOnly">玩法</button>
       <div class="glass activeOnly" id="points"><img src="../star.svg" alt="得分"><span>0</span></div>
-      <button class="glass" id="sound" aria-label="音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+      <button class="glass" data-audio="music" aria-label="背景音乐"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-3v12M9 10l11-3"/><g fill="currentColor"><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="15" rx="3" ry="2.4"/></g></svg></button>
+      <button class="glass" id="sound" data-audio="sound" aria-label="音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
       <button class="glass homeOnly" id="full" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
       <button id="pause" class="glass activeOnly" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></svg></button>
     </nav>
@@ -59,6 +60,7 @@
  <article></article>
  <footer></footer>
 </dialog>
-<script type="module" src="run.js"></script>
+<script src="../sports-audio.js"></script>
+<script type="module" src="run.js?v=2"></script>
 </body>
 </html>

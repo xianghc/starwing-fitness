@@ -149,3 +149,13 @@ dialog:has(.heroCards){width:min(800px,96vw)}
  #planets{margin:.8em 0}
 }
 #record{text-shadow:0 1px 2px #000,0 0 6px #000}
+[data-audio]{position:relative}
+[data-audio][aria-pressed=false] svg{opacity:.52}
+[data-audio][aria-pressed=false]::after{content:"";position:absolute;width:65%;height:2px;transform:rotate(45deg);background:currentColor;border-radius:2px}
+@media(max-width:520px){
+ #points{position:absolute;left:0;top:calc(100% + 10px);padding:0 .65em}
+}
+@media(max-width:365px){
+ header{font-size:11px}
+ .glass{padding:0 .45em}
+}

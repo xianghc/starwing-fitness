@@ -13,24 +13,10 @@ const pattern=[0,1,0,1,1,0,0,1,0,0,1,1,0,1,1,0]
 const targetHand=()=>pattern[level.hp-game.hp]
 let state='home',game={},items=[],camera=false,draw3d,playingTime=0
 let detector,source,token=0,lastFrame=0,lastSeen=0,lastVideo=-1,valid=false
-let width,height,scale,previous=0,fx=[],audio,muted=false,afterCal='warp',pausedState
+let width,height,scale,previous=0,fx=[],afterCal='warp',pausedState
 const $tip=$('#tip'),$cue=$('#cue'),$mov=$('#movement')
 function text(el,s){if(el.textContent!==s)el.textContent=s}
-function tone(freq=500,length=.15,type='sine',end=freq){
-  if(muted)return
-  try{
-    audio ||= new AudioContext()
-    if(audio.state==='suspended')audio.resume()
-    const wave=audio.createOscillator(),level=audio.createGain(),now=audio.currentTime
-    wave.type=type
-    wave.frequency.setValueAtTime(freq,now)
-    wave.frequency.exponentialRampToValueAtTime(end,now+length)
-    level.gain.setValueAtTime(.075,now)
-    level.gain.exponentialRampToValueAtTime(.0001,now+length)
-    wave.connect(level).connect(audio.destination)
-    wave.start(now);wave.stop(now+length)
-  }catch{}
-}
+const audio=window.SportsAudio
 function read(){try{return JSON.parse(localStorage.getItem('starwing-v1'))||{}}catch{return {}}}
 function store(data){
   try{localStorage.setItem('starwing-v1',JSON.stringify(data));return true}catch{return false}
@@ -55,7 +41,7 @@ function equip(h,remember=true){
   document.body.style.setProperty('--hero-art','url('+h.id+'.png)')
   for(const b of document.querySelectorAll('[data-hero]'))b.setAttribute('aria-pressed',b.dataset.hero===h.id)
   if(remember){
-    tone(390+heroes.indexOf(h)*85,.35,'triangle',1140)
+    audio.cue('equip',heroes.indexOf(h)*2)
     data.hero=h.id
     store(data)
   }
@@ -98,7 +84,7 @@ planets.forEach((p,i)=>{
   const b=document.createElement('button')
   b.style.setProperty('--art','url('+p.id+'.png)')
   b.textContent=p.name
-  b.onclick=()=>{select(i);tone(440+i*110)}
+  b.onclick=()=>{select(i);audio.cue('select',i*2)}
   $('#planets').append(b)
 })
 function popup(title,html,actions){
@@ -137,11 +123,6 @@ function book(showHeroes){
   $('#monsters').onclick=()=>book(false)
 }
 $('#book').onclick=()=>book(false)
-$('#sound').onclick=()=>{
-  muted=!muted
-  $('#waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')
-  tone()
-}
 $('#full').hidden=!document.fullscreenEnabled
 $('#full').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}
@@ -169,14 +150,16 @@ function change(next){
   $('#progress').hidden=state!=='run'
   $('#pause').disabled=!['calibrate','run','boss','warp'].includes(state)
   $('#world').style.backgroundSize=next==='boss'?'max(100%, 238dvh) 160%':''
-  if(next==='boss')tone(170,.65,'triangle',65)
-  if(next==='warp')tone(170,1.8,'triangle',1390)
-  if(next==='run'||next==='boss')game.grace=.65
+  const active=next==='run'||next==='boss'
+  audio.music(active?next:null)
+  if(['home','paused','error'].includes(next))audio.quiet()
+  if(next==='warp'||next==='boss')audio.cue(next)
+  if(active)game.grace=.65
   previous=performance.now()
 }
 function reset(){
   game={level,hero:hero.id,shield:false,charge:0,elapsed:0,fight:0,warp:0,hp:level.hp,score:0,lives:3,combo:0,best:0,
-    x:0,lane:0,move:0,jump:0,duck:0,down:false,jumpTime:0,duckTime:0,
+    x:0,lane:0,lastLane:0,move:0,jump:0,duck:0,down:false,jumpTime:0,duckTime:0,
     spread:false,feedback:'',feedbackTime:0,flash:0,lastHit:-3,grace:0}
   items=buildCourse(level)
   fx=[]
@@ -267,7 +250,7 @@ function track(now){
 }
 function start(useCamera){
   if(!draw3d)return popup('无法启动 3D 画面','请使用启用 WebGL 的新版浏览器。',[['返回',home]])
-  reset();tone(580)
+  reset();audio.unlock();audio.quiet();audio.cue('go')
   camera=useCamera
   if(camera)openCamera('warp')
   else change('warp')
@@ -279,7 +262,7 @@ function pause(){
   pausedState=state==='calibrate'?afterCal:state
   stopCamera()
   change('paused')
-  popup('已暂停','当前得分　'+game.score+'<div class="roster" role="group" aria-label="切换英雄"></div>',[['继续游戏',()=>camera?openCamera(pausedState):change(pausedState)],['返回首页',home]])
+  popup('已暂停','当前得分　'+game.score+'<div class="roster" role="group" aria-label="切换英雄"></div>',[['继续游戏',()=>{audio.unlock();camera?openCamera(pausedState):change(pausedState)}],['返回首页',home]])
   roster($('.roster'))
 }
 $('#pause').onclick=pause
@@ -300,13 +283,13 @@ function finish(won){
   data[key]=Math.max(game.score,data[key]||0)
   const saved=store(data)
   record()
-  tone(won?523:220,.75,'triangle',won?1175:82)
+  audio.cue(won?'win':'lose')
   const report=`得分 <strong>${game.score}</strong>　最高连击 <strong>${game.best}</strong><br>${camera?'体感':'试玩'}最高分　${data[key]}${saved?'':'<br>本次记录仅在当前页面保存'}`
   if(!won)return popup(game.lives?'晶核还剩 '+game.hp+' 点能量':'挑战中断',report,[['重新挑战',()=>start(camera)],['返回首页',home]])
   popup(level.name+'通关',report,[['开启星球卡包',()=>{
     data[level.key]=Number(data[level.key]||0)+1
     const kept=store(data)
-    tone(470,.8,'triangle',1660)
+    audio.cue('card')
     const next=planets[selected+1]
     const options=next?[[ '跃迁至'+next.name,()=>{select(selected+1);start(camera)}]]:[['再来一局',()=>start(camera)]]
     options.push(['返回首页',home])
@@ -316,7 +299,7 @@ function finish(won){
 function strike(hand){
   if(state!=='boss'||game.shield||game.fight-game.lastHit<.21)return
   if(level.id==='mirage'&&hand!==targetHand()){
-    game.combo=0;feedback('换另一侧',.45);tone(170)
+    game.combo=0;feedback('换另一侧',.45);audio.cue('miss')
     return
   }
   game.feedbackTime=0
@@ -330,7 +313,7 @@ function strike(hand){
   game.best=Math.max(game.best,game.combo)
   game.score+=50+game.combo*5
   burst(width*.5,height*.55,hero.color,32)
-  tone(340+game.combo*30,.19,'triangle',90)
+  audio.cue('hit',game.combo)
   if(game.hp<=0)finish(true)
 }
 function action(id){
@@ -342,7 +325,7 @@ function action(id){
   if(state!=='run')return
   if(id==='left'||id==='right')game.lane=clamp(game.lane+(id==='left'?-1:1),-1,1)
   if(id==='duck'){game.duckTime=1.05;game.jumpTime=0}
-  if(id==='jump'&&game.jumpTime<=.18){game.jumpTime=1.14;game.duckTime=0;tone(305,.29,'sine',730)}
+  if(id==='jump'&&game.jumpTime<=.18){game.jumpTime=1.14;game.duckTime=0;audio.cue('jump')}
 }
 document.addEventListener('keydown',e=>{
   if(e.repeat||dialog.open)return
@@ -390,7 +373,13 @@ function run(dt){
   game.duckTime=Math.max(0,game.duckTime-dt)
   const phase=game.jumpTime/1.14
   game.jump=phase*(1-phase)*7.5
-  game.duck=clamp(game.duck+dt*10*((game.duckTime||game.down)&&!phase?1:-1))
+  const ducking=(game.duckTime||game.down)&&!phase
+  if(ducking&&!game.duck)audio.cue('duck')
+  if(game.lane!==game.lastLane){
+    audio.cue('slide')
+    game.lastLane=game.lane
+  }
+  game.duck=clamp(game.duck+dt*10*(ducking?1:-1))
   game.move=clamp((game.lane-game.x)*3,-1,1)
   game.x+=clamp(game.lane-game.x,-dt*4.9,dt*4.9)
   game.flash=Math.max(0,game.flash-dt)
@@ -406,7 +395,7 @@ function run(dt){
         if(same||(game.spread&&Math.abs(o.lane-game.x)<1.2)){
           game.score+=20
           burst(width*.5+game.x*Math.min(height*.43,width*.32),height*.72,'#fff156',7)
-          tone(720+game.score%160,.14,'sine',1150)
+          audio.cue('star',Math.floor(game.score/20))
         }
       }
       continue
@@ -414,7 +403,7 @@ function run(dt){
     if(o.kind==='ghost'){
       if(ahead<=0){
         o.done=true
-        if(same){game.score+=60;feedback('识破幻象  +60');tone(830,.22,'sine',1480)}
+        if(same){game.score+=60;feedback('识破幻象  +60');audio.cue('perfect')}
       }else if(ahead<1.8)prompt='穿过光环幻象'
       continue
     }
@@ -428,9 +417,9 @@ function run(dt){
       if(!same)continue
       if((['jump','ice'].includes(o.kind)&&game.jump>.52)||(['duck','wall'].includes(o.kind)&&game.duck>.38)){
         feedback('完美躲避  +50')
-        game.score+=50;tone(750,.28,'triangle',1160)
+        game.score+=50;audio.cue('perfect')
       }else if(!game.flash){
-        game.lives--;game.flash=1.1;tone(160,.34,'triangle',46)
+        game.lives--;game.flash=1.1;audio.cue('hurt')
         if(game.lives<=0)return finish(false)
         feedback('受击　−1 ♥')
       }
@@ -465,7 +454,7 @@ function step(dt){
       if(game.charge>=1){
         game.shield=false
         burst(width/2,height*.55,'#99ffff',40)
-        feedback('破盾成功');tone(620,.45,'sine',1450)
+        feedback('破盾成功');audio.cue('shield')
       }
     }else if(level.id==='mirage'){
       $signal.style.left=targetHand()?'78%':'22%'
@@ -545,6 +534,7 @@ function frame(now){
   if(camera&&source)track(now)
   if(dialog.open)return
   const lost=camera&&!valid&&state!=='calibrate'
+  audio.hold(lost)
   if(lost){
     text($cue,'计时暂停')
     text($tip,'请回到镜头中，让肩膀和腰部入镜')
