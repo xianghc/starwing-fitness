@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#090c2b">
 <title>星翼英雄 · 熔岩星</title>
 <link rel="icon" href="../star.svg">
-<link rel="stylesheet" href="run.css?v=3">
+<link rel="stylesheet" href="run.css?v=4">
 <link rel="preload" as="image" href="lava.webp">
 </head>
 <body data-state="home">
@@ -43,6 +43,25 @@
   </section>
   <section id="crew" class="homeOnly" aria-label="切换出战英雄"></section>
   <aside hidden><video muted playsinline></video><div id="movement"></div></aside>
+  <section id="boost" hidden aria-label="星能挑战">
+    <div class="boost-head">星能挑战 <span id="stage"></span><span id="seconds"></span></div>
+    <div class="boost-body">
+      <div id="demo"></div>
+      <div class="target" aria-live="polite">
+        <h3></h3>
+        <p id="instruction"></p>
+        <div class="meter"><i></i></div>
+        <b id="response"></b>
+      </div>
+    </div>
+    <div id="boostKeys" hidden>
+      <button data-move="left" aria-label="左">←</button>
+      <button data-move="up" aria-label="上">↑</button>
+      <button data-move="down" aria-label="下">↓</button>
+      <button data-move="right" aria-label="右">→</button>
+    </div>
+    <div class="boost-foot"><span>每个 +100 分 · 全对回 1 ♥</span><button id="skipBoost">跳过</button></div>
+  </section>
   <div id="cue"></div>
   <div id="tip"></div>
   <div id="boss" hidden><span></span> <b></b><div><i></i></div></div>
@@ -62,6 +81,6 @@
 </dialog>
 <script src="../pose-loader.js?v=3"></script>
 <script src="../sports-audio.js"></script>
-<script type="module" src="run.js?v=3"></script>
+<script type="module" src="run.js?v=4"></script>
 </body>
 </html>

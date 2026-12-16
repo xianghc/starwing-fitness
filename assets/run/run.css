@@ -165,3 +165,53 @@ dialog:has(.heroCards){width:min(800px,96vw)}
  header{font-size:11px}
  .glass{padding:0 .45em}
 }
+[data-state=boost] #world{filter:brightness(.54)}
+[data-state=boost] aside{width:min(25vw,40vh);bottom:50%;transform:translateY(50%);right:6%}
+[data-state=boost] aside video{max-height:40dvh}
+#boost{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:min(90vw,29em);padding:1em 1.3em .6em;border:2px solid #6cdeff;border-radius:1.45em;background:linear-gradient(125deg,#123270f7,#080e36f7 82%);box-shadow:inset 0 0 26px #3264c650,0 10px 56px #060f34c9;font-size:clamp(14px,min(2.2vw,3.8vh),24px);font-weight:800}
+main:has(aside:not([hidden])) #boost{left:35%;width:min(59vw,29em)}
+.boost-head,.boost-body,.boost-foot,#boostKeys{display:flex;align-items:center;gap:.75em}
+.boost-head{color:#91ecff;letter-spacing:.1em}
+#stage{letter-spacing:.03em;color:white}
+#seconds{margin-left:auto;font:italic 900 1.22em Arial;color:#ffda55;letter-spacing:0}
+.boost-body{margin:.65em 0;gap:1.1em}
+#demo{width:37%;background:radial-gradient(ellipse,#2874b7aa,#0e204c66 68%,transparent 70%)}
+svg.move-demo{display:block;width:100%;height:auto;stroke:none}
+.target{flex:1}
+.target h3{font-size:1.65em;font-style:italic;margin:0 0 .22em}
+#instruction{font-size:.94em;min-height:2.8em;color:#d9ecff;line-height:1.4}
+.meter{height:.6em;border-radius:50px;background:#020d29;overflow:hidden;margin:.5em 0}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#23ceff,#85ffcf);transform-origin:left;transform:scaleX(0)}
+#response{font-size:.96em;color:#81ffe4}
+#boostKeys{justify-content:center;margin:.75em auto}
+#boostKeys button{font-size:1.45em;border-radius:.55em;width:2.25em;height:2.1em;background:#1b386b;border:1px solid #68caef;touch-action:none}
+#boostKeys .goal{color:#1c1547;background:linear-gradient(#fff693,#ffb920);box-shadow:0 0 12px #ffdc5570;border-color:#fff8b1}
+.boost-foot{justify-content:space-between;border-top:1px solid #89c9ff44;font-size:.85em;color:#b4ceee;padding-top:.45em}
+#skipBoost{color:white;background:#40609b66;border-radius:2em;padding:.6em 1.15em}
+dialog:has(.move-list){font-size:clamp(13px,1.9dvh,16px);padding:1.2em}
+.move-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:.3em auto .72em}
+.move-list div{background:#153066a6;border-radius:10px;padding:.35em .1em;color:white;font-size:clamp(11px,3vw,14px);white-space:nowrap}
+.move-list svg{width:min(94%,8.5dvh);margin:0 auto .2em}
+@media(prefers-reduced-motion:no-preference){
+ .pulse{transform-box:fill-box;transform-origin:center;animation:targetPulse 1s ease-out infinite}
+ @keyframes targetPulse{from{transform:scale(.72);opacity:1}to{transform:scale(1.55);opacity:0}}
+}
+@media(orientation:portrait){
+ main:has(aside:not([hidden])) #boost{left:50%;top:43%;width:min(91vw,29em)}
+ [data-state=boost] aside{left:50%;bottom:3%;transform:translateX(-50%);width:min(60vw,29dvh)}
+ [data-state=boost] aside video{max-height:21dvh}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #boost{top:56%;font-size:clamp(12px,3.6vh,16px);padding:.6em 1em .45em}
+ .boost-body{margin:.2em 0}
+ #demo{width:29%}
+ #boostKeys{margin:.35em 0}
+ .target h3{font-size:1.44em}
+ #instruction{min-height:1.4em}
+ #boostKeys button{height:2em}
+}
+@media(max-height:600px) and (orientation:portrait){
+ #boost{font-size:12px}
+ main:has(aside:not([hidden])) #boost{top:45%}
+ [data-state=boost] aside video{max-height:17dvh}
+}

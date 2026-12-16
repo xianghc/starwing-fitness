@@ -1,6 +1,7 @@
-import {Motion,measure} from './motion.js'
+import {Motion,measure,matchesMove} from './motion.js?v=4'
+import {moveInfo,figure,beginBoost,readPose,holdTime} from './boost.js?v=4'
 import {createScene} from './scene.js'
-import {planets,buildCourse} from './levels.js'
+import {planets,buildCourse} from './levels.js?v=4'
 import {createWeather} from './weather.js'
 
 const $=s=>document.querySelector(s)
@@ -9,6 +10,8 @@ const motion=new Motion()
 const clamp=(n,l=0,h=1)=>Math.min(h,Math.max(l,n))
 let level=planets[0],selected=0,holding=false
 const $signal=$('#signal')
+const $boost=$('#boost'), $response=$('#response'), $meter=$('.meter i')
+let moveKey='',targetMove
 const pattern=[0,1,0,1,1,0,0,1,0,0,1,1,0,1,1,0]
 const targetHand=()=>pattern[level.hp-game.hp]
 let state='home',game={},items=[],camera=false,draw3d,playingTime=0
@@ -107,8 +110,16 @@ dialog.oncancel=e=>{
 $('#rules').onclick=()=>popup('怎么玩',`
 <p><strong>01　站位</strong>　手机横放并固定，正对镜头，肩、腰、双手入镜。请清空周围空间。画面只在本机处理。</p>
 <p><strong>02　穿越峡谷</strong>　左右移步换道，回到原位回中。双手上举或原地跳过岩石，下蹲通过横梁。遇到小怪换道。张开双臂可吸取邻道星星。</p>
-<p><strong>03　挑战${level.boss}</strong>　挥手后收回，或举起再放下。${level.rules}</p>
-<p><strong>试玩</strong>　方向键或滑动控制，连击时点屏幕${selected===2?'左右两侧':'或按空格'}。Esc 暂停。</p>`,[['知道了',()=>{}]])
+<p><strong>03　星能挑战</strong>　每关两次，跑道会暂停。照图保持动作约半秒，每个加 100 分。连续完成两个回复一颗心，最多三颗。可跳过，不扣分。</p>
+<p><strong>04　挑战${level.boss}</strong>　挥手后收回，或举起再放下。${level.rules}</p>
+<p><strong>试玩</strong>　方向键或滑动控制，连击时点屏幕${selected===2?'左右两侧':'或按空格'}。Esc 暂停。</p>`,[['动作示范',showMoves],['知道了',()=>{}]])
+function showMoves(){
+  const groups=planets.map(p=>{
+    const cards=p.boosts.flat().map(id=>'<div>'+figure(id)+moveInfo(id).title+'</div>').join('')
+    return '<strong>'+p.name+'</strong><div class="move-list">'+cards+'</div>'
+  }).join('')
+  popup('星能动作示范',groups+'跟图做，保持约半秒。提膝也可换成单举同侧手。',[['返回玩法',()=>$('#rules').click()],['关闭',()=>{}]])
+}
 function book(showHeroes){
   const count=heroes.length+planets.filter(p=>data[p.key]).length
   const tabs='<div class="tabs"><button id="runners">出战英雄</button><button id="monsters">守关怪兽</button></div>'
@@ -140,18 +151,22 @@ addEventListener('resize',resize)
 
 function change(next){
   holding=false
+  moveKey=''
+  touch=null
+  $boost.hidden=next!=='boost'
+  if(next==='boost')showMove()
   $signal.hidden=true
   state=next
   document.body.dataset.state=next
   text($cue,'');text($tip,'');text($('#combo'),'')
-  $('aside').hidden=!camera||!source||!['calibrate','run','boss','warp'].includes(state)
+  $('aside').hidden=!camera||!source||!['calibrate','run','boost','boss','warp'].includes(state)
   $('#boss').hidden=state!=='boss'
   $('#pad').hidden=state!=='run'||camera
   $('#progress').hidden=state!=='run'
-  $('#pause').disabled=!['calibrate','run','boss','warp'].includes(state)
+  $('#pause').disabled=!['calibrate','run','boost','boss','warp'].includes(state)
   $('#world').style.backgroundSize=next==='boss'?'max(100%, 238dvh) 160%':''
   const active=next==='run'||next==='boss'
-  audio.music(active?next:null)
+  audio.music(next==='boost'?'run':active?next:null)
   if(['home','paused','error'].includes(next))audio.quiet()
   if(next==='warp'||next==='boss')audio.cue(next)
   if(active)game.grace=.65
@@ -159,7 +174,7 @@ function change(next){
 }
 function reset(){
   game={level,hero:hero.id,shield:false,charge:0,elapsed:0,fight:0,warp:0,hp:level.hp,score:0,lives:3,combo:0,best:0,
-    x:0,lane:0,lastLane:0,move:0,jump:0,duck:0,down:false,jumpTime:0,duckTime:0,
+    boostIndex:0,completed:0,boost:null,x:0,lane:0,lastLane:0,move:0,jump:0,duck:0,down:false,jumpTime:0,duckTime:0,
     spread:false,feedback:'',feedbackTime:0,flash:0,lastHit:-3,grace:0}
   items=buildCourse(level)
   fx=[]
@@ -245,6 +260,12 @@ function track(now){
     if(motion.base)change(afterCal)
     return
   }
+  if(state==='boost'){
+    const round=game.boost
+    readPose(round,matchesMove(round.ids[round.index],pose,motion.base),now)
+    text($mov,round.ready>0?'动作完成':round.held>0?'保持动作':targetMove.title)
+    return
+  }
   const m=motion.detect(pose)
   game.spread=m.spread;game.down=m.down
   game.lane=m.lane
@@ -265,7 +286,7 @@ function start(useCamera){
 $('#pose').onclick=()=>start(true)
 $('#manual').onclick=()=>start(false)
 function pause(){
-  if(!['warp','run','boss','calibrate'].includes(state))return
+  if(!['warp','run','boost','boss','calibrate'].includes(state))return
   pausedState=state==='calibrate'?afterCal:state
   stopCamera()
   change('paused')
@@ -291,7 +312,7 @@ function finish(won){
   const saved=store(data)
   record()
   audio.cue(won?'win':'lose')
-  const report=`得分 <strong>${game.score}</strong>　最高连击 <strong>${game.best}</strong><br>${camera?'体感':'试玩'}最高分　${data[key]}${saved?'':'<br>本次记录仅在当前页面保存'}`
+  const report=`得分 <strong>${game.score}</strong>　最高连击 <strong>${game.best}</strong><br>星能动作 ${game.completed} / 4　·　加分 ${game.completed*100}<br>${camera?'体感':'试玩'}最高分　${data[key]}${saved?'':'<br>本次记录仅在当前页面保存'}`
   if(!won)return popup(game.lives?'晶核还剩 '+game.hp+' 点能量':'挑战中断',report,[['重新挑战',()=>start(camera)],['返回首页',home]])
   popup(level.name+'通关',report,[['开启星球卡包',()=>{
     data[level.key]=Number(data[level.key]||0)+1
@@ -323,6 +344,71 @@ function strike(hand){
   audio.cue('hit',game.combo)
   if(game.hp<=0)finish(true)
 }
+function showMove(){
+  const r=game.boost, id=r.ids[r.index]
+  targetMove=moveInfo(id)
+  r.held=0;r.matchedAt=0
+  text($('#stage'),(r.index+1)+' / 2')
+  $('#demo').innerHTML=figure(id)
+  text($('#boost h3'),targetMove.title)
+  text($('#instruction'),camera?targetMove.hint:targetMove.hint+' · 按住 '+targetMove.arrow)
+  $('#boostKeys').hidden=camera
+  for(const key of document.querySelectorAll('[data-move]'))key.classList.toggle('goal',key.dataset.move===targetMove.key)
+  text($response,r.ready>0?'动作完成  +100':camera?'照图保持约半秒':'按住亮起的方向键')
+  $meter.style.transform='scaleX('+(r.ready>0?1:0)+')'
+  text($('#seconds'),r.time.toFixed(1)+' s')
+}
+function leaveBoost(){
+  const r=game.boost
+  if(state!=='boost')return
+  game.boost=null
+  game.down=game.spread=false
+  // Finish an overhead pose without immediately triggering a jump.
+  if(camera)motion.high=true
+  game.jump=game.jumpTime=game.duck=game.duckTime=0
+  game.feedbackTime=0
+  change('run')
+  if(r.done)feedback('星能挑战完成  +200',1.35)
+}
+$('#skipBoost').onclick=leaveBoost
+function boostStep(dt){
+  const r=game.boost
+  if(r.ready>0){
+    r.ready=Math.max(0,r.ready-dt)
+    if(r.ready<=0){
+      if(r.done)return leaveBoost()
+      r.index++
+      moveKey=''
+      showMove()
+      audio.cue('tick')
+    }
+    return
+  }
+  r.time=Math.max(0,r.time-dt)
+  text($('#seconds'),r.time.toFixed(1)+' s')
+  if(!camera)r.held=moveKey===targetMove.key?r.held+dt:0
+  const amount=clamp(r.held/holdTime)
+  $meter.style.transform='scaleX('+amount+')'
+  text($response,amount?'保持动作…':camera?'照图保持约半秒':moveKey?'换个方向试试':'按住亮起的方向键')
+  if(amount>=1){
+    r.done=r.index===r.ids.length-1
+    r.ready=r.done ? .85 : .48
+    game.completed++
+    game.score+=100
+    const heal=r.done&&game.lives<3
+    if(heal)game.lives++
+    text($response,heal?'完成 +100　♥ +1':'动作完成  +100')
+    audio.cue(r.done?'card':'perfect')
+    burst(width*.5,height*.4,hero.color,28)
+  }else if(!r.time)leaveBoost()
+}
+for(const key of document.querySelectorAll('[data-move]')){
+  key.onpointerdown=e=>{
+    if(camera||state!=='boost')return
+    key.setPointerCapture(e.pointerId)
+    moveKey=key.dataset.move
+  }
+}
 function action(id){
   if(state==='boss'){
     if(level.id!=='mirage')strike(game.hp%2)
@@ -338,6 +424,11 @@ document.addEventListener('keydown',e=>{
   if(e.repeat||dialog.open)return
   if(e.code==='Escape'){pause();return}
   const key={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',ArrowDown:'duck',KeyS:'duck',Space:'jump'}[e.code]
+  if(key&&state==='boost'&&!camera){
+    e.preventDefault()
+    moveKey=key==='jump'?'up':key==='duck'?'down':key
+    return
+  }
   if(key&&['run','boss'].includes(state)){
     e.preventDefault()
     if(!camera){
@@ -346,8 +437,11 @@ document.addEventListener('keydown',e=>{
     }
   }
 })
-addEventListener('keyup',e=>{if(e.code==='Space')holding=false})
-for(const event of ['pointerup','pointercancel','blur'])addEventListener(event,()=>holding=false)
+addEventListener('keyup',e=>{
+  if(e.code==='Space')holding=false
+  if(state==='boost')moveKey=''
+})
+for(const event of ['pointerup','pointercancel','blur'])addEventListener(event,()=>{holding=false;moveKey=''})
 for(const b of document.querySelectorAll('[data-action]'))b.onpointerdown=()=>action(b.dataset.action)
 let touch
 $('main').onpointerdown=e=>{
@@ -432,6 +526,15 @@ function run(dt){
       }
     }
   }
+  // Freeze just after a wave and let the player re-centre before the next one.
+  const next=level.boosts[game.boostIndex]
+  if(next&&game.elapsed>=level.waves[game.boostIndex===0?1:7][0]+.56){
+    game.boost=beginBoost(next)
+    game.boostIndex++
+    change('boost')
+    audio.cue('equip')
+    return
+  }
   if(game.elapsed>=level.run){change('boss');return}
   text($cue,game.feedbackTime>0?game.feedback:'')
   text($tip,prompt|| (game.elapsed>level.run-1.6?'准备连击'+level.boss:game.elapsed<3?(camera?'左右移步换道 · 展臂吸星':'左右换道 · 上跳下蹲'):''))
@@ -442,6 +545,7 @@ function step(dt){
     text($cue,state==='boss'?'击破晶核':'出发！')
     return
   }
+  if(state==='boost')return boostStep(dt)
   if(state==='warp'){
     game.warp+=dt
     text($cue,'跃迁 · '+level.name)
@@ -542,7 +646,12 @@ function frame(now){
   if(dialog.open)return
   const lost=camera&&!valid&&state!=='calibrate'
   audio.hold(lost)
-  if(lost){
+  if(lost&&state==='boost'){
+    const r=game.boost
+    r.held=r.matchedAt=0
+    text($response,'计时暂停 · 请回到镜头中')
+    $meter.style.transform='scaleX(0)'
+  }else if(lost){
     text($cue,'计时暂停')
     text($tip,'请回到镜头中，让肩膀和腰部入镜')
   }else{
