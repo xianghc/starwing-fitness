@@ -10,7 +10,7 @@ button:active{transform:translateY(3px) scale(.98)}
 svg:not(h1 svg){width:1.28em;height:1.28em;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #lobby,#arena{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;user-select:none}
 #lobby{background:linear-gradient(105deg,#74ceff,#4baafb);min-height:380px}
-.landscape{position:absolute;inset:8% 0 0;background:url(assets/sky.png) center/100% 100% no-repeat;mask-image:linear-gradient(transparent,black 6%);z-index:-1}
+.landscape{position:absolute;inset:8% 0 0;background:url(assets/sky.webp) center/100% 100% no-repeat;mask-image:linear-gradient(transparent,black 6%);z-index:-1}
 header,#hud{display:flex;align-items:center;justify-content:space-between;position:absolute;inset:var(--top) max(4.2vw,env(safe-area-inset-right)) auto max(4.2vw,env(safe-area-inset-left))}
 .logo,nav,.pill,.privacy,.times,.stats,#hint{display:flex;align-items:center}
 .logo{font:900 clamp(21px,2.08vw,40px) Title,sans-serif;gap:.23em;letter-spacing:.02em;color:white;text-shadow:0 .09em 0 #1776d9,0 .12em .2em #0c7cd876;transform:skew(-5deg)}
@@ -44,6 +44,12 @@ dialog::backdrop{background:#092a6180;backdrop-filter:blur(6px)}
 h2{font-size:27px;font-weight:900}
 #body{margin-top:18px;font-size:16px;line-height:1.75;color:#43638b}
 #body p+p{margin-top:10px}
+.pose-load{--load:#1678e8}
+.pose-load{display:grid;justify-items:center;gap:.42em;font-variant-numeric:tabular-nums}
+.pose-load progress{width:100%;height:12px;border:0;border-radius:20px;overflow:hidden;appearance:none;background:#748ab244;accent-color:var(--load)}
+.pose-load progress::-webkit-progress-bar{background:transparent}
+.pose-load progress::-webkit-progress-value{background:var(--load);border-radius:20px}
+.pose-load small{font-size:.86em;color:inherit;opacity:.87}
 #actions{display:grid;justify-items:center;gap:18px;margin-top:24px}
 #actions button{font-size:17px;min-height:38px}
 #actions .primary{width:90%;height:54px;font-size:20px;margin-bottom:4px}
@@ -55,7 +61,7 @@ h2{font-size:27px;font-weight:900}
 .entry{display:flex;justify-content:space-between;align-items:center;font-size:14px;border-bottom:1px solid #dfecff;padding:11px 0}
 .entry b{color:#1769d2;font-size:17px}
 .entry small{display:block;text-align:left}
-#arena{background:linear-gradient(#184d92aa,#0874bf60),url(assets/sky.png) center/cover;touch-action:none}
+#arena{background:linear-gradient(#184d92aa,#0874bf60),url(assets/sky.webp) center/cover;touch-action:none}
 video,canvas{position:absolute;inset:0;width:100%;height:100%}
 video{object-fit:contain;transform:scaleX(-1);background:#13365a}
 #hud{pointer-events:none;inset:var(--top) 3% auto}
@@ -82,7 +88,7 @@ video{object-fit:contain;transform:scaleX(-1);background:#13365a}
 }
 @media(min-aspect-ratio:24/10){
   .landscape{background-size:100% 100%;width:211vh;left:50%;transform:translateX(-50%)}
-  #lobby:before{content:"";position:absolute;inset:11% 0 0;background:url(assets/sky.png) center/cover;filter:blur(28px);z-index:-2}
+  #lobby:before{content:"";position:absolute;inset:11% 0 0;background:url(assets/sky.webp) center/cover;filter:blur(28px);z-index:-2}
   .menu{left:calc(50% - 94vh);width:88vh}
 }
 @media(max-aspect-ratio:13/10){.landscape{background-size:111% 100%;background-position:58% center}.menu{left:1.5%;width:45%;font-size:1.8vw}}
@@ -114,7 +120,7 @@ video{object-fit:contain;transform:scaleX(-1);background:#13365a}
   dialog{padding:20px 32px}
   #badge{display:none}
 }
-.newGame{position:absolute;bottom:3.3%;left:4%;display:flex;align-items:center;gap:.5em;border-radius:48px;border:2px solid white;padding:.65em 1em .65em 3.4em;background:#162552 url(assets/run/solar-wing.png) left 14%/3.1em auto no-repeat;color:#ffeb91;font-weight:900;text-decoration:none;font-size:clamp(13px,1.1vw,22px);box-shadow:0 4px 10px #16356054}
+.newGame{position:absolute;bottom:3.3%;left:4%;display:flex;align-items:center;gap:.5em;border-radius:48px;border:2px solid white;padding:.65em 1em .65em 3.4em;background:#162552 url(assets/run/solar-wing.webp) left 14%/3.1em auto no-repeat;color:#ffeb91;font-weight:900;text-decoration:none;font-size:clamp(13px,1.1vw,22px);box-shadow:0 4px 10px #16356054}
 @media(max-aspect-ratio:1/1),(max-width:760px){#lobby .privacy{display:none}.newGame{left:50%;transform:translateX(-50%);white-space:nowrap;bottom:2%;font-size:clamp(12px,1.7vh,18px)}}
 @media(max-height:550px) and (orientation:landscape){.newGame{left:auto;right:3%;transform:none;bottom:2%;font-size:11px}}
 [data-audio]{position:relative}

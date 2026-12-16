@@ -12,7 +12,7 @@ const $signal=$('#signal')
 const pattern=[0,1,0,1,1,0,0,1,0,0,1,1,0,1,1,0]
 const targetHand=()=>pattern[level.hp-game.hp]
 let state='home',game={},items=[],camera=false,draw3d,playingTime=0
-let detector,source,token=0,lastFrame=0,lastSeen=0,lastVideo=-1,valid=false
+let detector,source,loading,token=0,lastFrame=0,lastSeen=0,lastVideo=-1,valid=false
 let width,height,scale,previous=0,fx=[],afterCal='warp',pausedState
 const $tip=$('#tip'),$cue=$('#cue'),$mov=$('#movement')
 function text(el,s){if(el.textContent!==s)el.textContent=s}
@@ -32,13 +32,13 @@ const weather=createWeather($('#atmosphere'))
 let hero=heroes.find(h=>h.id===data.hero)||heroes[0]
 function paintHero(el,h){
   el.style.setProperty('--hero-color',h.color)
-  el.style.setProperty('--portrait','url('+h.id+'.png) '+h.crop+'/430% auto #09163d')
+  el.style.setProperty('--portrait','url('+h.id+'.webp) '+h.crop+'/430% auto #09163d')
 }
 function equip(h,remember=true){
   hero=h
   game.hero=h.id
   paintHero(document.body,h)
-  document.body.style.setProperty('--hero-art','url('+h.id+'.png)')
+  document.body.style.setProperty('--hero-art','url('+h.id+'.webp)')
   for(const b of document.querySelectorAll('[data-hero]'))b.setAttribute('aria-pressed',b.dataset.hero===h.id)
   if(remember){
     audio.cue('equip',heroes.indexOf(h)*2)
@@ -53,7 +53,7 @@ function roster(el,card=false){
     b.setAttribute('aria-pressed',h.id===hero.id)
     paintHero(b,h)
     b.className=card?'':'portrait'
-    b.innerHTML=(card?'<img alt="" src="'+(h.card||h.id)+'.png">':'<i></i>')+h.name
+    b.innerHTML=(card?'<img alt="" src="'+(h.card||h.id)+'.webp">':'<i></i>')+h.name
     b.onclick=()=>{equip(h);if(card)dialog.close()}
     el.append(b)
   }
@@ -76,13 +76,13 @@ function select(i){
   text($('#menu p'),level.intro)
   text($('#boss span'),level.boss)
   text($('dialog .kicker'),'星翼英雄　/　0'+(i+1)+'　'+level.name)
-  $('#world').style.backgroundImage='url('+level.id+'.png)'
+  $('#world').style.backgroundImage='url('+level.id+'.webp)'
   planets.forEach((p,n)=>$('#planets').children[n].setAttribute('aria-pressed',i===n))
   record()
 }
 planets.forEach((p,i)=>{
   const b=document.createElement('button')
-  b.style.setProperty('--art','url('+p.id+'.png)')
+  b.style.setProperty('--art','url('+p.id+'.webp)')
   b.textContent=p.name
   b.onclick=()=>{select(i);audio.cue('select',i*2)}
   $('#planets').append(b)
@@ -167,6 +167,8 @@ function reset(){
 }
 function stopCamera(){
   token++
+  loading?.abort()
+  loading=null
   source?.getTracks().forEach(t=>t.stop())
   source=null
   video.srcObject=null
@@ -181,13 +183,22 @@ function home(){
 function fail(message){
   stopCamera()
   change('error')
-  popup('体感暂不可用',message,[['触屏 / 键盘试玩',()=>start(false)],['返回首页',home]])
+  popup('体感暂不可用','',[
+    ['触屏 / 键盘试玩',()=>start(false)],
+    ['重新尝试体感',()=>{audio.unlock();openCamera(afterCal)}],
+    ['返回首页',home]
+  ])
+  text($('article'),message)
 }
 async function openCamera(next){
-  if(!navigator.mediaDevices?.getUserMedia)return fail('请使用 HTTPS 或本机地址，并允许浏览器访问摄像头。')
   afterCal=next
+  if(!navigator.mediaDevices?.getUserMedia)return fail('请使用 HTTPS 或本机地址，并允许浏览器访问摄像头。')
   change('loading')
-  popup('准备摄像头','请允许访问摄像头。画面仅在本地处理。<br>固定手机，退后至肩膀、腰部和双手入镜。',[['取消',home]])
+  popup('准备摄像头','请允许访问摄像头。画面仅在本地处理。<br>固定手机，退后至肩膀、腰部和双手入镜。',[
+    ['先用触屏试玩',()=>{stopCamera();start(false)}],['取消',home]
+  ])
+  loading=new AbortController()
+  let preparing=false
   const current=++token
   try{
     const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:800},height:{ideal:600}},audio:false})
@@ -197,14 +208,10 @@ async function openCamera(next){
     video.srcObject=source
     await video.play()
     if(token!==current)return
-    text($('article'),'正在加载本地动作识别模型…')
     if(!detector){
-      const {FilesetResolver,PoseLandmarker}=await import('../../vendor/vision_bundle.js')
-      const files=await FilesetResolver.forVisionTasks('../../vendor/wasm')
-      if(token!==current)return
-      const model=await PoseLandmarker.createFromOptions(files,{
-        baseOptions:{modelAssetPath:'../pose.task',delegate:'CPU'},runningMode:'VIDEO',numPoses:1
-      })
+      preparing=true
+      text($('h2'),'准备体感模式')
+      const model=await window.PoseLoader.load($('article'),loading.signal)
       if(token!==current){model.close();return}
       detector=model
     }
@@ -215,7 +222,7 @@ async function openCamera(next){
     text($tip,'双手放下，正对镜头站稳')
     text($mov,'等待入镜')
   }catch(err){
-    if(token===current)fail(err.name==='NotAllowedError'?'未获得摄像头权限，请检查网站权限。':'无法启动摄像头或姿态模型，请检查设备和浏览器。')
+    if(token===current)fail(preparing?err.message:err.name==='NotAllowedError'?'未获得摄像头权限，请检查网站权限。':'无法启动摄像头或姿态模型，请检查设备和浏览器。')
   }
 }
 function track(now){

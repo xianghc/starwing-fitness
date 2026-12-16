@@ -1,0 +1,83 @@
+{
+  "pose": {
+    "file": "assets/pose.task",
+    "size": 5777746,
+    "hash": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+    "parts": [
+      {
+        "hash": "de6c3768c6a672245222ee527041a844c14290c658406b464cd03dae77a3eeaa",
+        "size": 786432
+      },
+      {
+        "hash": "325c0f1655e2da80624e550485064018c7d908d84aee0be4bc3b47b2e65dd1b8",
+        "size": 786432
+      },
+      {
+        "hash": "5f42d84e4450eff279ee8bd43420996970b822f11071729cb226bd5d697026f7",
+        "size": 786432
+      },
+      {
+        "hash": "e2edf4acda8997ef669ca91b34b458c5887b66743829abf605edf93458e1ce31",
+        "size": 786432
+      },
+      {
+        "hash": "5ce9b34fc1d7dd53f5fb930cfac92558a5f643975cf6c7e456e186a177b36f1e",
+        "size": 786432
+      },
+      {
+        "hash": "1531433b824ee1c571e4d2b390679e6a60f1d45368c7c8465ee072baa5204d46",
+        "size": 786432
+      },
+      {
+        "hash": "6144f010c76d19e5683b5b3078af5c6b2e22dcb0e7708b948917a42a956478d8",
+        "size": 252444
+      }
+    ]
+  },
+  "simd": {
+    "file": "vendor/wasm/vision_wasm_internal.wasm",
+    "size": 9574032,
+    "hash": "f00ec4731faa23b3e714d00e88d4d10e2df5c0a427d3a2b4ae6e3526fdd14ef7",
+    "parts": [
+      {
+        "hash": "ad50242f8e9cc392cc86aff5de8635ceb7d7682b3475da3b90909757333d5973",
+        "size": 786432
+      },
+      {
+        "hash": "e25f86701a0eaefc51db6898148e25ef69ad1facd753465ed869917564a13f33",
+        "size": 786432
+      },
+      {
+        "hash": "14f8da6a3411e1c3e21f35da5772ab73c799d3ac590059758503fa5450c8905c",
+        "size": 786432
+      },
+      {
+        "hash": "c66f3ca7fbaa53b6b10796043a40a9e44783c109f90691aacdc90ad523b41755",
+        "size": 562408
+      }
+    ]
+  },
+  "plain": {
+    "file": "vendor/wasm/vision_wasm_nosimd_internal.wasm",
+    "size": 9448638,
+    "hash": "3821ea9b1f7fb8c549ef2a064ef5c85750bf375c545a49fd6eea0df44a95f1f4",
+    "parts": [
+      {
+        "hash": "996373fa8022aec801b69e2869c7f72015014015a81734668f148d3ed0af6a54",
+        "size": 786432
+      },
+      {
+        "hash": "95f9555786245aab94b0866e3f6487b69ec4b188a46b462e231fa9c60070f94b",
+        "size": 786432
+      },
+      {
+        "hash": "1781554841db9cbd9fb73396dca5d212ba13aa034f8324513eadf90d1b77105e",
+        "size": 786432
+      },
+      {
+        "hash": "e9e841f02d6b753617d58bbe06f6e53f984ffd3e3c165c39a871eec92f147a4d",
+        "size": 558115
+      }
+    ]
+  }
+}

@@ -75,12 +75,14 @@ $('#records').onclick = () => {
 
 // State transitions are driven by one animation loop. A token invalidates pending
 // camera operations if the player leaves while the permission prompt is open.
-let state = 'home', camera = false, session = 0, detectorPromise, detector, stream
+let state = 'home', camera = false, session = 0, loading, detector, stream
 let width, height, box, shoulders, hands = [], prevFrame, lastVideoTime, lastDetection
 let readyMs, countdown, remaining, score, combo, best, hits, target, delay, side, effects
 const hint = message => { if ($('#hint').textContent !== message) $('#hint').textContent = message }
 function stopCamera() {
   session++
+  loading?.abort()
+  loading = null
   if (stream) stream.getTracks().forEach(t => t.stop())
   stream = null
   video.srcObject = null
@@ -95,18 +97,11 @@ function home() {
   lobby.hidden = false
   hands = []
 }
-async function getDetector() {
-  const {PoseLandmarker,FilesetResolver} = await import('./vendor/vision_bundle.js')
-  const files = await FilesetResolver.forVisionTasks('./vendor/wasm')
-  return PoseLandmarker.createFromOptions(files,{
-    baseOptions:{modelAssetPath:'./assets/pose.task',delegate:'CPU'},
-    runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.52,minTrackingConfidence:.5
-  })
-}
 function cameraError(message) {
   stopCamera()
   state = 'error'
-  popup('camera','暂时无法开启体感','<p>'+message+'</p>',[['免摄像头试玩',()=>start(false)],['重新尝试',()=>start(true)]])
+  popup('camera','暂时无法开启体感','<p></p>',[['免摄像头试玩',()=>start(false)],['重新尝试',()=>start(true)]])
+  $('#body p').textContent = message
 }
 async function openCamera() {
   if (!navigator.mediaDevices?.getUserMedia || location.protocol === 'file:') {
@@ -114,8 +109,9 @@ async function openCamera() {
     return
   }
   const token = ++session
+  loading = new AbortController()
   state = 'loading'
-  popup('camera','开启摄像头','<p>请允许浏览器访问摄像头。</p><p class="note">仅在本地识别动作，不录制、不上传。</p>',[['取消',home]])
+  popup('camera','开启摄像头','<p>请允许浏览器访问摄像头。</p><p class="note">仅在本地识别动作，不录制、不上传。</p>',[['先用触屏试玩',()=>start(false)],['取消',home]])
   let phase = 'camera'
   try {
     const input = await navigator.mediaDevices.getUserMedia({
@@ -130,9 +126,14 @@ async function openCamera() {
     await video.play()
     if (session !== token) return
     phase = 'model'
-    $('#body p').textContent = '正在加载本地动作识别模型…'
-    detectorPromise ||= getDetector().catch(e => { detectorPromise = null; throw e })
-    detector = await detectorPromise
+    if (!detector) {
+      $('#heading').textContent = '准备体感模式'
+      const model = await window.PoseLoader.load($('#body'),loading.signal,{
+        minPoseDetectionConfidence:.52,minTrackingConfidence:.5
+      })
+      if (session !== token) { model.close(); return }
+      detector = model
+    }
     if (session !== token) return
     showArena()
     if (document.hidden) pause()
@@ -143,7 +144,7 @@ async function openCamera() {
       NotFoundError:'没有找到摄像头，请连接设备后重试。',
       NotReadableError:'摄像头可能被其他程序占用，请关闭占用它的程序后重试。'
     }
-    cameraError(phase === 'model' ? '本地模型加载失败，请确认游戏文件完整，并使用新版浏览器。' : tips[error.name] || '请检查摄像头连接和浏览器权限。')
+    cameraError(phase === 'model' ? error.message : tips[error.name] || '请检查摄像头连接和浏览器权限。')
   }
 }
 function start(useCamera) {
