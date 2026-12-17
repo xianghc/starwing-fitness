@@ -155,6 +155,9 @@ dialog:has(.heroCards){width:min(800px,96vw)}
  #planets{margin:.8em 0}
 }
 #record{text-shadow:0 1px 2px #000,0 0 6px #000}
+.beat-link{width:max-content;margin:.85em 0 0 1.1em;font-size:.86em;color:#ffeb8e;border-bottom:1px solid #ffeb8e70;padding-bottom:.18em;text-shadow:0 2px 2px #030617}
+@media(orientation:portrait){.beat-link{margin:.58em auto 0}#menu:has(.beat-link){bottom:2%;font-size:clamp(11px,min(4vw,1.76dvh),22px)}}
+@media(max-height:510px) and (orientation:landscape){.beat-link{margin-top:.5em}}
 [data-audio]{position:relative}
 [data-audio][aria-pressed=false] svg{opacity:.52}
 [data-audio][aria-pressed=false]::after{content:"";position:absolute;width:65%;height:2px;transform:rotate(45deg);background:currentColor;border-radius:2px}

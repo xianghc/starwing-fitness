@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星翼英雄 · 节奏觉醒</title>
+<meta name="theme-color" content="#06091c">
+<link rel="icon" href="../star.svg">
+<link rel="stylesheet" href="beat.css">
+<link rel="preload" as="image" href="../run/storm.webp">
+</head>
+<body data-view="home">
+<main>
+  <div id="art"></div>
+  <canvas id="sky"></canvas>
+  <canvas id="board"></canvas>
+  <header>
+    <div class="home links"><a href="../run/index.html">‹ 星球冒险</a><a href="../../index.html">摘星大作战</a></div>
+    <div id="hud" hidden>
+      <div id="points"><i id="pilot"></i><b>0</b></div>
+      <div id="clock">10:00</div>
+    </div>
+    <nav>
+      <button class="home" id="guide">玩法</button>
+      <button class="home" id="logs">战绩</button>
+      <button data-audio="music" aria-label="背景音乐"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-3v12M9 10l11-3"/><g fill="currentColor"><ellipse cx="6" cy="18" rx="3" ry="2.4"/><ellipse cx="17" cy="15" rx="3" ry="2.4"/></g></svg></button>
+      <button data-audio="sound" aria-label="音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+      <button id="pause" aria-label="暂停" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></svg></button>
+    </nav>
+  </header>
+  <section class="home" id="menu">
+    <div class="brand"><i></i>星翼英雄<i></i></div>
+    <h1>节奏<span>觉醒</span></h1>
+    <p id="subtitle">跟着鼓点出拳，击破星球守卫</p>
+    <div id="mode" class="choice" role="group" aria-label="训练强度">
+      <button>儿童</button><button>日常</button><button>进阶</button>
+    </div>
+    <div id="duration" class="choice" role="group" aria-label="训练时长">
+      <button>1 分钟</button><button>3 分钟</button><button>5 分钟</button><button>10 分钟</button>
+    </div>
+    <div class="options">
+      <button id="light" aria-pressed="false"><i></i>低冲击</button>
+      <button id="family" aria-pressed="false"><i></i>双人轮流</button>
+    </div>
+    <button class="primary" id="start"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg>体感开练</button>
+    <button id="manual">触屏 / 键盘试玩　›</button>
+  </section>
+  <button class="home" id="locker"><i></i><span><b>英雄装备</b><small></small></span>›</button>
+  <section id="fight" hidden>
+    <div id="phase">
+      <div><span id="enemy"></span><b id="hp"></b></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div id="chain"></div>
+    <div id="flash"></div>
+    <div id="call"><div id="glyph"></div><div><b></b><p></p></div></div>
+    <div id="next"></div>
+    <div id="timeline"></div>
+    <div id="manualPad" hidden>
+      <button data-side="-1">左区 A</button><button data-side="0">中区 空格</button><button data-side="1">右区 D</button>
+    </div>
+  </section>
+  <div id="message" hidden><h2></h2><p></p></div>
+  <aside hidden><video muted playsinline></video><span></span></aside>
+</main>
+<dialog><div class="brand">星翼英雄　/　节奏觉醒</div><h2></h2><article></article><footer></footer></dialog>
+<script src="../pose-loader.js?v=3"></script>
+<script src="../sports-audio.js?v=5"></script>
+<script type="module" src="beat.js"></script>
+</body>
+</html>

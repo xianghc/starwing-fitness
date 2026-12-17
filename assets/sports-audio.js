@@ -3,6 +3,14 @@
   'use strict'
   const hz = midi => 440 * 2 ** ((midi - 69) / 12)
   const scores = {
+    pulse: { bpm: 120, roots: [41,43,45,48], minor: [2], hook: [
+      [69,72,77,76,72,69], [71,74,79,74,76,74],
+      [72,76,81,79,76,72], [67,72,79,76,74,72]
+    ] },
+    drive: { bpm: 132, roots: [40,43,45,47], minor: [0,2], hook: [
+      [64,71,76,79,76,71], [67,74,79,83,79,74],
+      [69,72,76,81,84,81], [71,78,83,78,75,71]
+    ] },
     stars: { bpm: 120, roots: [48,43,45,41], minor: [2], hook: [
       [76,79,81,79,76,72], [74,79,83,81,79,74],
       [76,81,84,83,81,79], [77,76,72,69,72,74]
@@ -70,7 +78,7 @@
     const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext
     const ctx = new Offline(1, size+rate, rate)
     const play = instrument(ctx,ctx.destination)
-    const hard = name==='boss', bright = name==='stars'
+    const hard = name==='boss'||name==='drive', bright = name==='stars'
     for (let bar=0; bar<8; bar++) {
       const i = bar%4, root = roots[i], time = n => (16*bar+n)*step
       const chord = [root+12,root+(minor.includes(i)?15:16),root+19]
@@ -137,6 +145,7 @@
   const preferences = {}
   let ctx, effects, play, track, wanted, current, held = false
   const loops = new Map()
+  let position
   function unlock() {
     try {
       if (!ctx) {
@@ -173,13 +182,15 @@
       source.loop = true
       source.connect(volume)
       volume.gain.setTargetAtTime(.48,ctx.currentTime,.012)
-      source.start()
+      // Rhythm mode supplies its transport so late rendering and unmuting stay on beat.
+      source.start(0,position ? Math.max(0,position())%buffer.duration : 0)
     }).catch(()=>{
       loops.delete(name)
       if (current===name) current = null
     })
   }
-  function music(name) {
+  function music(name,clock) {
+    position = clock
     wanted = name
     held = false
     sync()
